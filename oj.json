@@ -31,6 +31,14 @@
       "problem": "/problem/{id}",
       "contest": "/contest/{id}"
     },
+    "voj": {
+      "base_url": "https://www.zhlzt.dpdns.org",
+      "prefixes": [
+        "voj"
+      ],
+      "problem": "/problem/{id}",
+      "contest": "/contest/{id}"
+    },
     "uoj": {
       "base_url": "https://uoj.ac",
       "prefixes": [

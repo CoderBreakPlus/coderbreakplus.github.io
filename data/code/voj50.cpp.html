@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>voj50.cpp · 代码</title><link rel="stylesheet" href="../../assets/highlight-github.min.css">
+<style>
+body{margin:0;background:#f4f5f8;color:#1e293b;font-family:system-ui,sans-serif}
+main{max-width:1400px;margin:24px auto;padding:0 20px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:20px;margin:0 auto 0 0;overflow-wrap:anywhere}
+button,a{border:1px solid #cbd5e1;border-radius:8px;padding:8px 14px;background:#fff;color:#2563eb;font:inherit;text-decoration:none;cursor:pointer}
+pre{margin:0;border:1px solid #e2e8f0;border-radius:12px;background:#fff;overflow:auto;padding:20px;line-height:1.6}
+pre code.hljs{padding:0}code{font-family:Consolas,monospace;font-size:14px;tab-size:4}
+:focus-visible{outline:3px solid #93c5fd;outline-offset:3px}#status{font-size:14px;color:#64748b}
+</style></head><body><main><header><h1>voj50.cpp</h1><span id="status" role="status"></span>
+<button id="copy" type="button">复制代码</button><a href="../voj50.cpp" download>下载原文件</a></header>
+<pre><code id="source" class="language-cpp">// created time: 2026-11-25 09:52:32
+#include&lt;bits/stdc++.h&gt;
+using namespace std;
+typedef long long ll;
+typedef unsigned long long ull;
+#define fi first
+#define se second
+#define mkp make_pair
+#define pb emplace_back
+#define popcnt __builtin_popcountll
+const int mod = 998244353;
+inline ll read(){
+	ll x=0, f=1; int ch=getchar();
+	while(ch&lt;&#x27;0&#x27; || ch&gt;&#x27;9&#x27;) { if(ch==&#x27;-&#x27;) f=-1; ch=getchar(); }
+	while(ch&gt;=&#x27;0&#x27; &amp;&amp; ch&lt;=&#x27;9&#x27;) x=x*10+ch-&#x27;0&#x27;, ch=getchar();
+	return x*f;
+}
+inline int lg2(int x){ return 31^__builtin_clz(x); }
+inline ll lg2(ll x){ return 63^__builtin_clzll(x); }
+template&lt;typename T&gt;inline void addmod(T &amp;x){ if(x &gt;= mod) x -= mod; }
+template&lt;typename T&gt;inline void chkmax(T &amp;a,T b){ a=max(a,b); }
+template&lt;typename T&gt;inline void chkmin(T &amp;a,T b){ a=min(a,b); }
+inline ll qpow(ll a,ll b){
+	ll ans=1, base=a;
+	while(b){
+		if(b&amp;1) ans=ans*base%mod;
+		base=base*base%mod; b&gt;&gt;=1;
+	}
+	return ans;
+}
+inline ll INV(ll x){ return qpow(x, mod-2); }
+int n,m,q,a[100005],dep[100005],fa[100005],dfn[100005],idfn[100005],son[100005],sz[100005],tp[100005],tim;
+vector&lt;int&gt;E[100005];
+
+vector&lt;pair&lt;int,int&gt;&gt;cov;
+void dfs(int x,int fa){
+	sz[x]=1,::fa[x]=fa,dep[x]=dep[fa]+1;
+	for(int y:E[x])if(y!=fa){
+		dfs(y,x);
+		sz[x]+=sz[y];
+		if(sz[y]&gt;sz[son[x]])son[x]=y;
+	}
+}
+void dfs2(int x,int t){
+	idfn[dfn[x]=++tim]=x,tp[x]=t;
+	if(son[x]) dfs2(son[x],t);
+	for(int y:E[x])if(y!=fa[x]&amp;&amp;y!=son[x])
+		dfs2(y,y);
+}
+
+int op[300005],A[300005],B[300005];
+ll ans[300005];
+vector&lt;pair&lt;int,int&gt;&gt;qry[300005];
+
+int tmp[10000005],qz[100005],cnt;
+
+struct BIT{
+	ll c[100005];
+	void upd(int x,ll w){
+		while(x&lt;=n){
+			c[x]+=w;
+			x+=(x&amp;-x);
+		}
+	}
+	ll qry(int x){
+		ll ret=0;
+		while(x){
+			ret+=c[x];
+			x-=(x&amp;-x);
+		}
+		return ret;
+	}
+}bit,bit2;
+
+void solve(int l,int r,vector&lt;int&gt; S){
+	if(S.empty())return;
+	if(l==r){
+		for(int i: S)if(op[i]==2){
+			ans[i]+=(ll)A[i]*l,A[i]=0;
+		}
+		return;
+	}
+	// cout&lt;&lt;&quot;solve &quot;&lt;&lt;l&lt;&lt;&quot; &quot;&lt;&lt;r&lt;&lt;&quot; &quot;;
+	// for(int i: S) cout&lt;&lt;i&lt;&lt;&quot;,&quot;; cout&lt;&lt;endl;
+
+	int mid=(l+r)&gt;&gt;1;
+
+	vector&lt;int&gt;L,R;
+
+	for(int i: S){
+		if(op[i]==1){
+			if(A[i]&lt;=mid){
+				int x=abs(B[i]);
+				if(B[i]&lt;0) bit.upd(x,-1),bit2.upd(x,-A[i]);
+				else bit.upd(x,1),bit2.upd(x,A[i]);
+				L.pb(i);
+			}else
+				R.pb(i);
+		}else{
+			int sum=0;
+			ll sum2=0;
+			for(auto [l,r]: qry[i]){
+				sum+=bit.qry(r)-bit.qry(l-1);
+				sum2+=bit2.qry(r)-bit2.qry(l-1);
+			}
+			if(sum&lt;A[i]){
+				A[i]-=sum,ans[i]+=sum2;
+				R.pb(i);
+			}else{
+				L.pb(i);
+			}
+		}
+	}
+	for(int i: S)if(op[i]==1){
+		if(A[i]&lt;=mid){
+			int x=abs(B[i]);
+			if(B[i]&lt;0) bit.upd(x,1),bit2.upd(x,A[i]);
+			else bit.upd(x,-1),bit2.upd(x,-A[i]);
+		}
+	}
+	solve(l,mid,L),solve(mid+1,r,R);
+}
+void procedure(){
+	n=read(),m=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+
+	for(int i=1;i&lt;n;i++){
+		int u=read(),v=read();
+		E[u].pb(v),E[v].pb(u);
+	}
+	dfs(1,0);dfs2(1,1);
+
+	// for(int i=1;i&lt;=n;i++) cout&lt;&lt;idfn[i]&lt;&lt;&quot; &quot;; cout&lt;&lt;endl;
+
+	vector&lt;int&gt; all;
+	for(int i=1;i&lt;=n;i++)
+		op[++q]=1,A[q]=a[i],B[q]=dfn[i],all.pb(q);
+
+	while(m--){
+		int o=read();
+		if(o==1){
+			int x=read(),w=read();
+			op[++q]=1,A[q]=a[x],B[q]=-dfn[x],all.pb(q);
+			op[++q]=1,A[q]=a[x]=w,B[q]=dfn[x],all.pb(q);
+		}else{
+			int s=read(),h=read(),k=read();
+			op[++q]=2,A[q]=k;
+
+			cnt=0; vector&lt;pair&lt;int,int&gt;&gt;vec;
+			auto add=[&amp;](int x,int y){
+				// cout&lt;&lt;&quot;add &quot;&lt;&lt;x&lt;&lt;&quot; &quot;&lt;&lt;y&lt;&lt;endl;
+				tmp[++cnt]=x,tmp[++cnt]=y+1;
+				vec.pb(x,y);
+			};
+			while(s--){
+				int x=read(),y=read();
+				while(tp[x]!=tp[y]){
+					if(dep[tp[x]]&lt;dep[tp[y]])swap(x,y);
+					add(dfn[tp[x]],dfn[x]); x=fa[tp[x]];
+				}
+				if(dfn[x]&gt;dfn[y])swap(x,y);
+				add(dfn[x],dfn[y]);
+			}
+
+			sort(tmp+1,tmp+cnt+1);
+			cnt=unique(tmp+1,tmp+cnt+1)-(tmp+1);
+
+			for(auto [l,r]: vec){
+				l=lower_bound(tmp+1,tmp+cnt+1,l)-tmp;
+				r=lower_bound(tmp+1,tmp+cnt+1,r+1)-tmp;
+				qz[l]++,qz[r]--;
+			}
+			int sum=0;
+			for(int i=1;i&lt;cnt;i++){
+				qz[i]+=qz[i-1];
+				if(qz[i]==h){
+					qry[q].pb(tmp[i],tmp[i+1]-1);
+					sum+=tmp[i+1]-tmp[i];
+				}
+			}
+			if(sum&lt;k){
+				ans[q]=-1e18;
+			}else{
+				// for(auto [l,r]:qry[q]) cout&lt;&lt;l&lt;&lt;&quot;-&gt;&quot;&lt;&lt;r&lt;&lt;&quot; &quot;; cout&lt;&lt;endl;
+				all.pb(q);
+				A[q]=k;
+			}
+			for(int i=1;i&lt;=cnt;i++)qz[i]=0;
+		}
+	}
+	solve(-1e9,1e9,all);
+	for(int i=1;i&lt;=q;i++)if(op[i]==2){
+		if(ans[i]&lt;-1e17) puts(&quot;Impossible&quot;);
+		else printf(&quot;%lld\n&quot;,ans[i]);
+	}
+}
+int main(){
+	#ifdef LOCAL
+		assert(freopen(&quot;test.in&quot;,&quot;r&quot;,stdin));
+		assert(freopen(&quot;test.out&quot;,&quot;w&quot;,stdout));
+	#endif
+	ll T=1;
+	// math_init();
+	while(T--) procedure();
+	return 0;
+}</code></pre></main>
+<script src="../../assets/highlight.min.js"></script><script>
+const source=document.getElementById('source');
+const rawCode=source.textContent;
+if(window.hljs)hljs.highlightElement(source);
+document.getElementById('copy').addEventListener('click',async()=>{
+ const status=document.getElementById('status');
+ try{
+  if(navigator.clipboard && window.isSecureContext)await navigator.clipboard.writeText(rawCode);
+  else{
+   const input=document.createElement('textarea');input.value=rawCode;input.style.position='fixed';input.style.opacity='0';document.body.appendChild(input);input.select();
+   const copied=document.execCommand('copy');input.remove();if(!copied)throw new Error('copy');
+  }
+  status.textContent='已复制';
+ }catch(error){status.textContent='复制失败，请选中代码手动复制';}
+});
+</script></body></html>
