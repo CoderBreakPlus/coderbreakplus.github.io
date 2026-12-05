@@ -1,7 +1,7 @@
 {
   "sites": {
     "soj": {
-      "base_url": "http://47.114.34.42:8080",
+      "base_url": "http://8.136.100.95:8080",
       "prefixes": [
         "soj"
       ],
