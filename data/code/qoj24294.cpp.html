@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>qoj24294.cpp · 代码</title><link rel="stylesheet" href="../../assets/highlight-github.min.css">
+<style>
+body{margin:0;background:#f4f5f8;color:#1e293b;font-family:system-ui,sans-serif}
+main{max-width:1400px;margin:24px auto;padding:0 20px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:20px;margin:0 auto 0 0;overflow-wrap:anywhere}
+button,a{border:1px solid #cbd5e1;border-radius:8px;padding:8px 14px;background:#fff;color:#2563eb;font:inherit;text-decoration:none;cursor:pointer}
+pre{margin:0;border:1px solid #e2e8f0;border-radius:12px;background:#fff;overflow:auto;padding:20px;line-height:1.6}
+pre code.hljs{padding:0}code{font-family:Consolas,monospace;font-size:14px;tab-size:4}
+:focus-visible{outline:3px solid #93c5fd;outline-offset:3px}#status{font-size:14px;color:#64748b}
+</style></head><body><main><header><h1>qoj24294.cpp</h1><span id="status" role="status"></span>
+<button id="copy" type="button">复制代码</button><a href="../qoj24294.cpp" download>下载原文件</a></header>
+<pre><code id="source" class="language-cpp">// created time: 2026-11-28 
+#include&lt;bits/stdc++.h&gt;
+using namespace std;
+typedef long long ll;
+typedef unsigned long long ull;
+
+#define fi first
+#define se second
+#define pb emplace_back
+inline ll read(){
+	ll x=0,f=1; char ch=getchar();
+	while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){ if(ch==&#x27;-&#x27;)f=-1; ch=getchar(); }
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;) x=x*10+ch-&#x27;0&#x27;,ch=getchar();
+	return x*f;
+}
+template&lt;typename T&gt;void chkmin(T &amp;a,const T &amp;b){ a=min(a,b); }
+template&lt;typename T&gt;void chkmax(T &amp;a,const T &amp;b){ a=max(a,b); }
+const int mod=1e9+7;
+inline void addmod(int &amp;x){ if(x&gt;=mod)x-=mod; }
+inline void upd(int &amp;a,ull b){ a=(a+b)%mod; }
+
+const int N=5000;
+int n,p,a[N+5],f[N+5],g[N+5][2],dp[N+5];
+int pw[25000005];
+int sum[N+5];
+
+void procedure(){
+	n=read(),p=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+	a[0]=a[n+1]=0;
+
+	pw[0]=1;
+	for(int i=1;i&lt;=n*n;i++)pw[i]=(ull)pw[i-1]*p%mod;
+	sum[0]=1;
+	for(int i=1;i&lt;=n;i++)addmod(sum[i]=sum[i-1]+pw[i]);
+
+	memset(f,0,sizeof(f));
+	memset(g,0,sizeof(g));
+	g[0][0]=1;
+	for(int N=0;N&lt;=n;N++){
+		int i=N;
+		for(int j=0;j&lt;i;j++){
+			int prv=(ull)(g[j][0]+(ull)g[j][1]*(sum[i-1]+mod-sum[j]))%mod*f[i-j-1]%mod*pw[(i-j-1)*j]%mod;
+			upd(g[i][0], prv*((ull)mod-sum[i]+sum[j]));
+			addmod(g[i][1]+=mod-prv);
+		}
+		f[N]=0;
+
+		for(int j=1;j&lt;=N;j++){
+			int prv=(ull)(g[j][0]+(ull)g[j][1]*(sum[N]+mod-sum[j]))%mod*f[N-j]%mod*pw[(N-j)*j]%mod;
+			addmod(f[N]+=mod-prv);
+		}
+		if(N==0)f[N]=1;
+	}
+	memset(dp,0,sizeof(dp));
+	dp[0]=1;
+	for(int i=1;i&lt;=n+1;i++){
+		for(int j=0;j&lt;i;j++){
+			if(a[j] &amp;&amp; j&lt;=a[j] &amp;&amp; a[j]&lt;i) continue;
+			if(a[i] &amp;&amp; j&lt;a[i] &amp;&amp; a[i]&lt;=i) continue;
+			upd(dp[i],(ull)dp[j]*f[i-j-1]%mod*pw[a[i]]%mod*pw[(i-j-1)*j]);
+		}
+	}
+	printf(&quot;%d\n&quot;,dp[n+1]);
+}
+int main(){
+	ll c=read(),T=read();
+	while(T--)procedure();
+}</code></pre></main>
+<script src="../../assets/highlight.min.js"></script><script>
+const source=document.getElementById('source');
+const rawCode=source.textContent;
+if(window.hljs)hljs.highlightElement(source);
+document.getElementById('copy').addEventListener('click',async()=>{
+ const status=document.getElementById('status');
+ try{
+  if(navigator.clipboard && window.isSecureContext)await navigator.clipboard.writeText(rawCode);
+  else{
+   const input=document.createElement('textarea');input.value=rawCode;input.style.position='fixed';input.style.opacity='0';document.body.appendChild(input);input.select();
+   const copied=document.execCommand('copy');input.remove();if(!copied)throw new Error('copy');
+  }
+  status.textContent='已复制';
+ }catch(error){status.textContent='复制失败，请选中代码手动复制';}
+});
+</script></body></html>
