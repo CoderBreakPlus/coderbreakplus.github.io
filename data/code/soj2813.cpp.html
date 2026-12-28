@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>soj2813.cpp · 代码</title><link rel="stylesheet" href="../../assets/highlight-github.min.css">
+<style>
+body{margin:0;background:#f4f5f8;color:#1e293b;font-family:system-ui,sans-serif}
+main{max-width:1400px;margin:24px auto;padding:0 20px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:20px;margin:0 auto 0 0;overflow-wrap:anywhere}
+button,a{border:1px solid #cbd5e1;border-radius:8px;padding:8px 14px;background:#fff;color:#2563eb;font:inherit;text-decoration:none;cursor:pointer}
+pre{margin:0;border:1px solid #e2e8f0;border-radius:12px;background:#fff;overflow:auto;padding:20px;line-height:1.6}
+pre code.hljs{padding:0}code{font-family:Consolas,monospace;font-size:14px;tab-size:4}
+:focus-visible{outline:3px solid #93c5fd;outline-offset:3px}#status{font-size:14px;color:#64748b}
+</style></head><body><main><header><h1>soj2813.cpp</h1><span id="status" role="status"></span>
+<button id="copy" type="button">复制代码</button><a href="../soj2813.cpp" download>下载原文件</a></header>
+<pre><code id="source" class="language-cpp">// created time: 2026-12-28 08:09:59
+#include&lt;bits/stdc++.h&gt;
+using namespace std;
+typedef long long ll;
+typedef unsigned long long ull;
+#define fi first
+#define se second
+#define mkp make_pair
+#define pb emplace_back
+#define popcnt __builtin_popcountll
+const int mod = 998244353;
+inline ll read(){
+	ll x=0, f=1; int ch=getchar();
+	while(ch&lt;&#x27;0&#x27; || ch&gt;&#x27;9&#x27;) { if(ch==&#x27;-&#x27;) f=-1; ch=getchar(); }
+	while(ch&gt;=&#x27;0&#x27; &amp;&amp; ch&lt;=&#x27;9&#x27;) x=x*10+ch-&#x27;0&#x27;, ch=getchar();
+	return x*f;
+}
+inline int lg2(int x){ return 31^__builtin_clz(x); }
+inline ll lg2(ll x){ return 63^__builtin_clzll(x); }
+template&lt;typename T&gt;inline void addmod(T &amp;x){ if(x &gt;= mod) x -= mod; }
+template&lt;typename T&gt;inline void chkmax(T &amp;a,T b){ a=max(a,b); }
+template&lt;typename T&gt;inline void chkmin(T &amp;a,T b){ a=min(a,b); }
+inline ll qpow(ll a,ll b){
+	ll ans=1, base=a;
+	while(b){
+		if(b&amp;1) ans=ans*base%mod;
+		base=base*base%mod; b&gt;&gt;=1;
+	}
+	return ans;
+}
+inline ll INV(ll x){ return qpow(x, mod-2); }
+
+int n,m,k,f;
+bool vis[100005];
+
+vector&lt;pair&lt;int,int&gt;&gt;E[100005];
+int lc[400005],rc[400005],id[400005],cnt;
+
+vector&lt;int&gt; f0[400005],f1[400005];
+vector&lt;pair&lt;int,int&gt;&gt; g0[400005],g1[400005];
+
+int build(int x,int fa){
+	vector&lt;int&gt; seq;
+	for(auto [y,i]:E[x])if(y!=fa){
+		int w=build(y,x);
+		lc[y]=w,id[y]=i,seq.pb(y);
+	}
+	if(seq.empty()) return ++cnt;
+
+	function&lt;int(int,int)&gt; build=[&amp;](int l,int r)-&gt;int{
+		if(l==r) return seq[l];
+		int mid=(l+r)&gt;&gt;1, p=++cnt;
+		lc[p]=build(l,mid),rc[p]=build(mid+1,r);
+		return p;
+	};
+	return build(0,seq.size()-1);
+}
+const int INF = 1e9;
+bool judge(int x){ return 0&lt;=x&amp;&amp;x&lt;n; }
+int chk;
+void treedp(int x){
+	int l=lc[x],r=rc[x];
+	if(!l){
+		f0[x]={0},f1[x]={0};
+		return;
+	}
+	treedp(l);
+	if(!r){
+		int sz=min((int)f0[l].size()+1,chk+1);
+		f0[x]=vector&lt;int&gt;(sz,INF),f1[x]=vector&lt;int&gt;(sz,-INF);
+		g0[x].resize(sz),g1[x].resize(sz);
+		for(int i=0;i&lt;f0[l].size();i++)if(judge(f0[l][i])){
+			// add edge
+			if(id[x]&amp;&amp;i+1&lt;sz){
+				if(f0[x][i+1]&gt;f0[l][i]+1) f0[x][i+1]=f0[l][i]+1,g0[x][i+1]={i,1};
+				if(f1[x][i+1]&lt;f1[l][i]+1) f1[x][i+1]=f1[l][i]+1,g1[x][i+1]={i,1};
+			}
+			// !add edge
+			if(!vis[id[x]]){
+				int j=(i+1)-((i+1)&amp;1);
+				if(j&lt;sz){
+					if(f0[x][j]&gt;f0[l][i]) f0[x][j]=f0[l][i],g0[x][j]={i,0};
+					if(f1[x][j]&lt;f1[l][i]) f1[x][j]=f1[l][i],g1[x][j]={i,0};
+				}
+			}
+		}
+	}else{
+		treedp(r);
+
+		int sl=f0[l].size()-1,sr=f0[r].size()-1;
+		int ss=min(sl+sr-(sl&amp;sr&amp;1),chk);
+
+		f0[x]=vector&lt;int&gt;(ss+1,INF),f1[x]=vector&lt;int&gt;(ss+1,-INF);
+		g0[x].resize(ss+1),g1[x].resize(ss+1);
+
+		for(int i=0;i&lt;=sl;i++)if(judge(f0[l][i])){
+			for(int j=0;j&lt;=sr;j++)if(judge(f0[r][j])){
+				int k=i+j-(i&amp;j&amp;1);
+				if(k&lt;=chk){
+					if(f0[x][k]&gt;f0[l][i]+f0[r][j]) f0[x][k]=f0[l][i]+f0[r][j],g0[x][k]={i,j};
+					if(f1[x][k]&lt;f1[l][i]+f1[r][j]) f1[x][k]=f1[l][i]+f1[r][j],g1[x][k]={i,j};
+				}
+			}
+		}
+	}
+}
+
+bool ans0[100005],ans1[100005];
+vector&lt;int&gt; add,del;
+
+void getans(int x,int i0,int i1){
+	int l=lc[x],r=rc[x];
+	if(!l) return;
+	if(!r){
+		auto [j0,a0]=g0[x][i0];
+		auto [j1,a1]=g1[x][i1];
+		ans0[id[x]]=a0,ans1[id[x]]=a1;
+		getans(l,j0,j1);
+		return;
+	}
+	auto [j0,k0]=g0[x][i0];
+	auto [j1,k1]=g1[x][i1];
+	getans(l,j0,j1),getans(r,k0,k1);
+}
+
+namespace brute{
+	bool ok[100005],vis[100005];
+	int dp[100005][2];
+
+	void dfs(int x,int fa){
+		vis[x]=1;
+
+		dp[x][0]=0, dp[x][1]=1;
+		for(auto [y,i]: E[x])if(ok[i]&amp;&amp;y!=fa){
+			dfs(y,x);
+			dp[x][1]+=dp[y][0];
+			dp[x][0]+=max(dp[y][0],dp[y][1]);
+		}
+	}
+	int calc(int x){
+		memcpy(ok,ans0,sizeof(ok));
+		memset(vis,0,sizeof(vis));
+
+		for(int i=0;i&lt;x;i++)ok[add[i]]^=1,ok[del[i]]^=1;
+		int ret=0;
+		for(int i=1;i&lt;=n;i++)if(!vis[i]){
+			dfs(i,0);
+			ret+=max(dp[i][0],dp[i][1]);
+		}
+		return n-ret;
+	}
+}
+void procedure(){
+	n=cnt=read(),m=read(),k=read(),f=read();
+	if(n==1){
+		puts(&quot;Yes\n&quot;);
+		return;
+	}
+	for(int i=1;i&lt;n;i++){
+		int u=read(),v=read();
+		E[u].pb(v,i),E[v].pb(u,i);
+	}
+	while(f--)vis[read()]=1;
+
+	int rt=build(1,0);
+	lc[1]=rt;
+
+	chk=2*k+1;
+	treedp(1);
+
+
+	if(2*k&gt;=f0[1].size()){
+		puts(&quot;No&quot;);
+		return;
+	}
+	int i0=2*k, i1=2*k;
+
+	if(!(f0[1][i0]&lt;=m&amp;&amp;m&lt;=f1[1][i1])){
+		puts(&quot;No&quot;);
+		return;
+	}
+	getans(1,i0,i1);
+	int e0=f0[1][i0],e1=f1[1][i1];
+	for(int i=1;i&lt;n;i++){
+		if(!ans0[i]&amp;&amp;e0&lt;m){
+			ans0[i]=1;
+			e0++;
+		}
+		if(ans1[i]&amp;&amp;!vis[i]&amp;&amp;e1&gt;m){
+			ans1[i]=0;
+			e1--;
+		}
+	}
+	for(int i=1;i&lt;n;i++){
+		if(ans0[i]&amp;&amp;!ans1[i])del.pb(i);
+		if(!ans0[i]&amp;&amp;ans1[i])add.pb(i);
+	}
+
+	int L=0,R=add.size(),vL=brute::calc(L),vR=brute::calc(R),ans=-1;
+	assert(vL&gt;=k&amp;&amp;k&gt;=vR);
+
+	if(vL==k)ans=L;
+	else if(vR==k)ans=R;
+	else{
+		while(L+1&lt;R){
+			int M=(L+R)&gt;&gt;1,vM=brute::calc(M);
+			if(vM==k){ ans=M;break; }
+			if((ll)(vL-k)*(k-vM)&gt;=0)
+				R=M,vR=vM;
+			else
+				L=M,vL=vM;
+		}
+	}
+
+	puts(&quot;Yes&quot;);
+
+	assert(~ans&amp;&amp;brute::calc(ans)==k);
+	for(int i=1;i&lt;n;i++) if(brute::ok[i]) printf(&quot;%d &quot;,i);
+	puts(&quot;&quot;);
+}
+int main(){
+	#ifdef LOCAL
+		assert(freopen(&quot;match.in&quot;,&quot;r&quot;,stdin));
+		assert(freopen(&quot;match.out&quot;,&quot;w&quot;,stdout));
+	#endif
+	ll T=1;
+	// math_init();
+	while(T--) procedure();
+	return 0;
+}
+</code></pre></main>
+<script src="../../assets/highlight.min.js"></script><script>
+const source=document.getElementById('source');
+const rawCode=source.textContent;
+if(window.hljs)hljs.highlightElement(source);
+document.getElementById('copy').addEventListener('click',async()=>{
+ const status=document.getElementById('status');
+ try{
+  if(navigator.clipboard && window.isSecureContext)await navigator.clipboard.writeText(rawCode);
+  else{
+   const input=document.createElement('textarea');input.value=rawCode;input.style.position='fixed';input.style.opacity='0';document.body.appendChild(input);input.select();
+   const copied=document.execCommand('copy');input.remove();if(!copied)throw new Error('copy');
+  }
+  status.textContent='已复制';
+ }catch(error){status.textContent='复制失败，请选中代码手动复制';}
+});
+</script></body></html>
